@@ -2397,6 +2397,93 @@
   }
   .trade-mini-chip img { width: 22px; height: 22px; object-fit: contain; }
 
+@media (max-width: 640px) {
+    .admin-icon-btn,
+    .trade-icon-btn {
+      width: 40px;
+      height: 40px;
+      font-size: 20px;
+    }
+  }
+
+/* --- Campanella Notifiche & Bottone Scambi in Inventario --- */
+  .notif-icon-btn {
+    position: relative;
+    border: none;
+    background: transparent;
+    padding: 0;
+    width: clamp(44px, 6.2vh, 56px);
+    height: clamp(44px, 6.2vh, 56px);
+    font-size: 24px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease;
+  }
+  .notif-icon-btn:active { transform: scale(0.9); }
+  .notif-icon-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.24));
+  }
+  .notif-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #d91e2a;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(217, 30, 42, 0.45);
+    display: none;
+    place-items: center;
+  }
+  .notif-badge.visible { display: inline-grid; }
+
+  .inv-trade-footer-btn {
+    border: none;
+    background: linear-gradient(135deg, #4da3e0, #2c7ec2);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 12px rgba(44, 126, 194, 0.28);
+    transition: transform 0.14s ease;
+  }
+  .inv-trade-footer-btn:active { transform: scale(0.94); }
+  .inv-trade-footer-btn img {
+    height: 20px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+  }
+
+  .notif-row-unread {
+    border-color: #4da3e0;
+    background: #eef7ff;
+  }
+
+  @media (max-width: 640px) {
+    .notif-icon-btn {
+      width: 40px;
+      height: 40px;
+      font-size: 20px;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -2455,6 +2542,15 @@
           </span>
         </button>
       </div>
+      <button class="notif-icon-btn" id="notifBtn" title="Notifiche">
+        <img
+          src="public/notifiche.png"
+          alt="Notifiche"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"
+        />
+        <span style="display:none;">🔔</span>
+        <span class="notif-badge" id="notifBadge">0</span>
+      </button>
       <button class="mute-icon-btn" id="muteBtn" title="Audio">
         <img
           src="public/mute.png"
@@ -2471,16 +2567,11 @@
         />
         <span style="display:none;font-size:26px;">🎲</span>
       </button>
-      <button class="help-icon-btn" id="helpBtn" title="Come funziona">
+<button class="help-icon-btn" id="helpBtn" title="Come funziona">
         <img id="helpBtnImg" alt="Guida" />
-        <button class="trade-icon-btn" id="tradeBtn" title="Area Scambi">
-        <img
-          src="public/scambi.png"
-          alt="Scambi"
-          onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"
-        />
-        <span style="display:none;">🔄</span>
+        <span>?</span>
       </button>
+
 <button class="admin-icon-btn" id="adminBtn" title="Pannello Admin">
         <img
           src="public/admin.png"
@@ -2696,8 +2787,16 @@
         <button class="btn-pill" id="closeInvBtn">✕</button>
       </div>
       <div class="inv-grid" id="invGrid"></div>
-      <div class="inv-footer">
-        <span class="inv-sub" id="invSyncLabel">Accesso richiesto</span>
+<div class="inv-footer">
+        <span id="invSyncLabel" style="display:none;"></span>
+        <button type="button" class="inv-trade-footer-btn" id="tradeBtn">
+          <img
+            src="public/scambi.png"
+            alt=""
+            onerror="this.style.display='none';"
+          />
+          <span>Area Scambi</span>
+        </button>
         <button class="btn-clear" id="clearInvBtn" style="display:none;">Svuota</button>
       </div>
     </aside>
@@ -2910,6 +3009,20 @@
       </div>
     </div>
   </div>
+
+<!-- Modale Notifiche -->
+  <div class="trade-modal" id="notifModal" role="dialog" aria-modal="true" aria-label="Notifiche">
+    <div class="trade-card" style="max-width:480px;">
+      <div class="trade-header" style="background:linear-gradient(135deg, #f4a900, #d98200);">
+        <h2>🔔 Notifiche</h2>
+        <button type="button" class="btn-pill" id="closeNotifBtn">✕</button>
+      </div>
+      <div class="admin-body">
+        <div class="admin-list" id="notifList"></div>
+      </div>
+    </div>
+  </div>
+  
 <script>
 /* --- Configurazione Supabase --- */
 const SUPABASE_URL = "https://wsppmilxgbyrtojaiten.supabase.co";
@@ -3311,6 +3424,10 @@ async function initCoinImage() {
 }
 
 async function detectAllPrizes() {
+  if (dbCatalogActive) {
+    updateMachineProgress();
+    return;
+  }
   await Promise.all(MACHINES.map(async (m) => {
     const checks = [];
     for (let n = 1; n <= MAX_PRIZES_PROBE; n++) {
@@ -5694,6 +5811,106 @@ updateInventoryUI = function() {
     tile.appendChild(btn);
   });
 };
+
+/* --- Notifiche Scambi Completati & Chiusura Inventario --- */
+const notifBtn = document.getElementById("notifBtn");
+const notifBadge = document.getElementById("notifBadge");
+const notifModal = document.getElementById("notifModal");
+const closeNotifBtn = document.getElementById("closeNotifBtn");
+const notifList = document.getElementById("notifList");
+
+/* Chiude la sidebar inventario quando si apre l'Area Scambi dal footer */
+const _origTradeBtnClick = tradeBtn.onclick;
+tradeBtn.onclick = () => {
+  closeInventory();
+  if (_origTradeBtnClick) _origTradeBtnClick();
+};
+
+async function checkUnreadNotifications() {
+  if (!sb || !currentUser) {
+    notifBadge.classList.remove("visible");
+    return;
+  }
+  const { count, error } = await sb
+    .from("trade_history")
+    .select("id", { count: "exact", head: true })
+    .eq("user_a", currentUser.id)
+    .eq("seen_by_owner", false);
+
+  if (!error && count > 0) {
+    notifBadge.textContent = count > 9 ? "9+" : String(count);
+    notifBadge.classList.add("visible");
+  } else {
+    notifBadge.classList.remove("visible");
+  }
+}
+
+async function openNotifModal() {
+  if (!sb || !currentUser) return;
+  notifModal.classList.add("open");
+  notifList.innerHTML = `<div style="font-size:12px;color:#556;text-align:center;padding:18px;">Caricamento...</div>`;
+
+  const { data, error } = await sb
+    .from("trade_history")
+    .select("*")
+    .eq("user_a", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(15);
+
+  if (error) {
+    notifList.innerHTML = `<div style="font-size:12px;color:#c9202a;">Errore: ${error.message}</div>`;
+    return;
+  }
+
+  const rows = data || [];
+  if (rows.length === 0) {
+    notifList.innerHTML = `<div style="font-size:12.5px;color:#4b677f;text-align:center;padding:24px;">Nessuna notifica al momento.</div>`;
+    return;
+  }
+
+  let hasUnread = false;
+  notifList.innerHTML = "";
+  rows.forEach((h) => {
+    if (!h.seen_by_owner) hasUnread = true;
+    const gave = getPrizeInfoByKey(h.user_a_gave);
+    const rec = getPrizeInfoByKey(h.user_a_received);
+    const row = document.createElement("div");
+    row.className = "admin-row" + (!h.seen_by_owner ? " notif-row-unread" : "");
+    row.innerHTML = `
+      <div class="admin-row-info">
+        <img class="admin-thumb" src="${rec.photo}" alt="" />
+        <div style="font-size:12px;line-height:1.35;">
+          <b>Scambio completato!</b> ${!h.seen_by_owner ? '<span style="color:#d91e2a;font-weight:900;">• NUOVO</span>' : ''}<br>
+          Hai ricevuto <b>${rec.name || rec.key}</b> al posto di <b>${gave.name || gave.key}</b>.
+        </div>
+      </div>
+    `;
+    notifList.appendChild(row);
+  });
+
+  /* Segna come lette e aggiorna l'inventario se c'erano scambi nuovi */
+  if (hasUnread) {
+    await sb
+      .from("trade_history")
+      .update({ seen_by_owner: true })
+      .eq("user_a", currentUser.id)
+      .eq("seen_by_owner", false);
+    notifBadge.classList.remove("visible");
+    await loadCloudData(currentUser, true);
+  }
+}
+
+notifBtn.onclick = openNotifModal;
+closeNotifBtn.onclick = () => notifModal.classList.remove("open");
+notifModal.addEventListener("click", (e) => { if (e.target === notifModal) notifModal.classList.remove("open"); });
+
+const _origUpdateAuthUI_Notif = updateAuthUI;
+updateAuthUI = function() {
+  _origUpdateAuthUI_Notif();
+  notifBtn.style.display = currentUser ? "inline-flex" : "none";
+  checkUnreadNotifications();
+};
+
 
 bootApp();
 </script>
