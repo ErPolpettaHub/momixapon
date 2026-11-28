@@ -2447,28 +2447,25 @@
     place-items: center;
   }
   .notif-badge.visible { display: inline-grid; }
-
-  .inv-trade-footer-btn {
+.inv-trade-footer-btn {
     border: none;
-    background: linear-gradient(135deg, #4da3e0, #2c7ec2);
-    color: #fff;
-    padding: 8px 14px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 800;
+    background: transparent;
+    padding: 0;
+    height: clamp(40px, 6vh, 52px);
     cursor: pointer;
     display: none;
     align-items: center;
-    gap: 6px;
-    box-shadow: 0 4px 12px rgba(44, 126, 194, 0.28);
+    justify-content: center;
     transition: transform 0.14s ease;
   }
   .inv-trade-footer-btn:active { transform: scale(0.94); }
   .inv-trade-footer-btn img {
-    height: 20px;
+    height: 100%;
     width: auto;
+    max-width: 55vw;
     object-fit: contain;
     display: block;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.22));
   }
 
   .notif-row-unread {
@@ -2823,13 +2820,13 @@
       <div class="inv-grid" id="invGrid"></div>
 <div class="inv-footer">
         <span id="invSyncLabel" style="display:none;"></span>
-        <button type="button" class="inv-trade-footer-btn" id="tradeBtn">
+<button type="button" class="inv-trade-footer-btn" id="tradeBtn" title="Area Scambi">
           <img
             src="public/scambi.png"
-            alt=""
-            onerror="this.style.display='none';"
+            alt="Area Scambi"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"
           />
-          <span>Area Scambi</span>
+          <span class="btn-pill" style="display:none;background:linear-gradient(135deg,#4da3e0,#2c7ec2);color:#fff;border:none;">🔄 Area Scambi</span>
         </button>
         <button class="btn-clear" id="clearInvBtn" style="display:none;">Svuota</button>
       </div>
