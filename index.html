@@ -2483,6 +2483,32 @@
       font-size: 20px;
     }
   }
+/* --- Bottone Metti in Scambio dentro l'anteprima ingrandita --- */
+  .poster-modal-box img {
+    max-height: 70dvh;
+  }
+  .poster-trade-btn {
+    border: none;
+    background: transparent;
+    padding: 0;
+    height: clamp(46px, 11vw, 62px);
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.14s ease;
+  }
+  .poster-trade-btn:active { transform: scale(0.93); }
+  .poster-trade-btn img {
+    height: 100%;
+    width: auto;
+    max-width: 75vw;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4));
+  }
+
 
 </style>
 </head>
@@ -2766,6 +2792,20 @@
     <button class="poster-modal-close" id="closePosterModal" aria-label="Chiudi">✕</button>
     <div class="poster-modal-box">
       <img id="posterModalImg" alt="Anteprima ingrandita" />
+      <div class="poster-modal" id="posterModal" role="dialog" aria-modal="true">
+    <button class="poster-modal-close" id="closePosterModal" aria-label="Chiudi">✕</button>
+    <div class="poster-modal-box">
+      <img id="posterModalImg" alt="Anteprima ingrandita" />
+      <button type="button" class="poster-trade-btn" id="posterTradeBtn" title="Metti in scambio">
+        <img
+          src="public/metti-in-scambio.png"
+          alt="Metti in scambio"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"
+        />
+        <span class="btn-primary" style="display:none;background:linear-gradient(135deg,#4da3e0,#2c7ec2);">🔄 Metti in scambio</span>
+      </button>
+    </div>
+  </div>
     </div>
   </div>
 
@@ -5790,7 +5830,32 @@ updateAuthUI = function() {
   tradeBtn.style.display = currentUser ? "inline-flex" : "none";
 };
 
-/* Aggiunge il bottoncino 🔄 sulle tessere dell'inventario */
+/* --- Anteprima ingrandita con bottone Metti in Scambio --- */
+const posterTradeBtn = document.getElementById("posterTradeBtn");
+let currentPreviewItem = null;
+
+openImageModal = function(src, invItem = null) {
+  currentPreviewItem = invItem;
+  posterModalImg.src = src;
+  posterTradeBtn.style.display = (invItem && currentUser) ? "inline-flex" : "none";
+  posterModal.classList.add("open");
+};
+
+const _origClosePosterModal = closePosterModal;
+closePosterModal = function() {
+  _origClosePosterModal();
+  currentPreviewItem = null;
+  posterTradeBtn.style.display = "none";
+};
+
+posterTradeBtn.onclick = () => {
+  if (!currentPreviewItem) return;
+  const item = currentPreviewItem;
+  closePosterModal();
+  openCreateTradeForPrize(item);
+};
+
+/* Collega il click sulle tessere dell'inventario all'anteprima con bottone scambio */
 const _origUpdateInventoryUI_Trade = updateInventoryUI;
 updateInventoryUI = function() {
   _origUpdateInventoryUI_Trade();
@@ -5799,16 +5864,7 @@ updateInventoryUI = function() {
   tiles.forEach((tile, i) => {
     const item = inventory[i];
     if (!item) return;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "inv-trade-btn";
-    btn.title = "Metti in scambio";
-    btn.textContent = "🔄";
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      openCreateTradeForPrize(item);
-    };
-    tile.appendChild(btn);
+    tile.onclick = () => openImageModal(item.photo, item);
   });
 };
 
