@@ -2273,6 +2273,130 @@
   .admin-msg { font-size: 12px; font-weight: 800; color: #1b8a4e; min-height: 16px; }
   .admin-msg.err { color: var(--accent); }
 
+/* --- Pulsante e Modale Area Scambi (Step 4) --- */
+  .trade-icon-btn {
+    border: none;
+    background: transparent;
+    padding: 0;
+    width: clamp(44px, 6.2vh, 56px);
+    height: clamp(44px, 6.2vh, 56px);
+    font-size: 24px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease;
+  }
+  .trade-icon-btn:active { transform: scale(0.9); }
+  .trade-icon-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.24));
+  }
+
+  .inv-trade-btn {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid #fff;
+    background: linear-gradient(135deg, #4da3e0, #2c7ec2);
+    color: #fff;
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(30, 54, 74, 0.32);
+    z-index: 3;
+  }
+  .inv-trade-btn:active { transform: scale(0.9); }
+
+  .trade-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 118;
+    background: rgba(15, 22, 32, 0.65);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .trade-modal.open { opacity: 1; pointer-events: auto; }
+
+  .trade-card {
+    width: min(96vw, 680px);
+    max-height: 90dvh;
+    background: #f5f9fc;
+    border: 2px solid #fff;
+    border-radius: 22px;
+    box-shadow: 0 24px 60px rgba(15, 30, 48, 0.36);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .trade-header {
+    padding: 14px 18px;
+    background: linear-gradient(135deg, #2c7ec2, #1e578a);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .trade-header h2 { margin: 0; font-size: 17px; font-weight: 900; }
+
+  .trade-wanted-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 8px;
+  }
+  .trade-pick-tile {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+    border: 2px solid rgba(30, 54, 74, 0.16);
+    background: #fff;
+    padding: 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .trade-pick-tile img { width: 82%; height: 82%; object-fit: contain; pointer-events: none; }
+  .trade-pick-tile.selected {
+    border-color: #2c7ec2;
+    background: #e6f3ff;
+    box-shadow: 0 0 0 2px rgba(44, 126, 194, 0.28);
+  }
+  .trade-mini-thumbs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .trade-mini-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgba(30, 54, 74, 0.14);
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .trade-mini-chip img { width: 22px; height: 22px; object-fit: contain; }
+
 </style>
 </head>
 <body>
@@ -2349,6 +2473,14 @@
       </button>
       <button class="help-icon-btn" id="helpBtn" title="Come funziona">
         <img id="helpBtnImg" alt="Guida" />
+        <button class="trade-icon-btn" id="tradeBtn" title="Area Scambi">
+        <img
+          src="public/scambi.png"
+          alt="Scambi"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"
+        />
+        <span style="display:none;">🔄</span>
+      </button>
 <button class="admin-icon-btn" id="adminBtn" title="Pannello Admin">
         <img
           src="public/admin.png"
@@ -2719,6 +2851,60 @@
           <div class="admin-box">
             <h3>Sorpresine e Stock</h3>
             <div class="admin-list" id="adminPrizesList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Area Scambi 1:1 -->
+  <div class="trade-modal" id="tradeModal" role="dialog" aria-modal="true" aria-label="Area Scambi">
+    <div class="trade-card">
+      <div class="trade-header">
+        <h2>🔄 Area Scambi (1:1 per serie)</h2>
+        <button type="button" class="btn-pill" id="closeTradeBtn">✕</button>
+      </div>
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" id="tradeTabExplore">Esplora</button>
+        <button type="button" class="admin-tab" id="tradeTabMine">I miei scambi</button>
+        <button type="button" class="admin-tab" id="tradeTabCreate" style="display:none;">Nuovo scambio</button>
+      </div>
+      <div class="admin-body">
+        <div class="admin-msg" id="tradeMsg"></div>
+
+        <!-- ESPLORA -->
+        <div id="tradeExploreView" style="display:flex;flex-direction:column;gap:12px;">
+          <select class="admin-select" id="tradeSeriesFilter"></select>
+          <div class="admin-list" id="tradeExploreList"></div>
+        </div>
+
+        <!-- I MIEI SCAMBI -->
+        <div id="tradeMineView" style="display:none;flex-direction:column;gap:12px;">
+          <div class="admin-box">
+            <h3>I tuoi annunci aperti</h3>
+            <div class="admin-list" id="tradeMyOpenList"></div>
+          </div>
+          <div class="admin-box">
+            <h3>Ultimi scambi completati</h3>
+            <div class="admin-list" id="tradeHistoryList"></div>
+          </div>
+        </div>
+
+        <!-- CREA ANNUNCIO (aperto dall'inventario) -->
+        <div id="tradeCreateView" style="display:none;flex-direction:column;gap:12px;">
+          <div class="admin-box">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <img id="tradeOfferThumb" class="admin-thumb" style="width:56px;height:56px;" alt="" />
+              <div>
+                <h3 id="tradeOfferTitle">Offri questa sorpresina</h3>
+                <div style="font-size:12px;color:#4b677f;">Seleziona 1 o più sorpresine della stessa serie che accetti in cambio:</div>
+              </div>
+            </div>
+            <div class="trade-wanted-grid" id="tradeWantedGrid"></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+              <button type="button" class="admin-btn sec" id="tradeCancelCreateBtn">Annulla</button>
+              <button type="button" class="admin-btn" id="tradePublishBtn">Pubblica scambio</button>
+            </div>
           </div>
         </div>
       </div>
@@ -5177,6 +5363,336 @@ startCapsuleDrop = async function(idx) {
     dockHint.textContent = err.message || "Errore estrazione";
     updateActiveUI();
   }
+};
+
+/* --- Area Scambi 1:1 per Serie (Step 4) --- */
+const tradeBtn = document.getElementById("tradeBtn");
+const tradeModal = document.getElementById("tradeModal");
+const closeTradeBtn = document.getElementById("closeTradeBtn");
+const tradeMsg = document.getElementById("tradeMsg");
+const tradeTabExplore = document.getElementById("tradeTabExplore");
+const tradeTabMine = document.getElementById("tradeTabMine");
+const tradeTabCreate = document.getElementById("tradeTabCreate");
+const tradeExploreView = document.getElementById("tradeExploreView");
+const tradeMineView = document.getElementById("tradeMineView");
+const tradeCreateView = document.getElementById("tradeCreateView");
+const tradeSeriesFilter = document.getElementById("tradeSeriesFilter");
+const tradeExploreList = document.getElementById("tradeExploreList");
+const tradeMyOpenList = document.getElementById("tradeMyOpenList");
+const tradeHistoryList = document.getElementById("tradeHistoryList");
+const tradeOfferThumb = document.getElementById("tradeOfferThumb");
+const tradeOfferTitle = document.getElementById("tradeOfferTitle");
+const tradeWantedGrid = document.getElementById("tradeWantedGrid");
+const tradePublishBtn = document.getElementById("tradePublishBtn");
+
+let tradeCreateItem = null;
+let tradeSelectedWanted = new Set();
+let myOpenTradesCountByKey = {};
+
+function setTradeMsg(text, isErr = false) {
+  tradeMsg.textContent = text;
+  tradeMsg.classList.toggle("err", isErr);
+}
+
+function getPrizeInfoByKey(prizeKey) {
+  for (const m of MACHINES) {
+    const found = (m.activePrizes || []).find((p) => p.key === prizeKey);
+    if (found) return { ...found, machinePrefix: m.prefix, machineTitle: m.title || m.prefix };
+  }
+  return { key: prizeKey, name: prizeKey, photo: `public/${prizeKey}.jpg`, machinePrefix: prizeKey.split("-")[0] };
+}
+
+function showTradeTab(tab) {
+  tradeTabExplore.classList.toggle("active", tab === "explore");
+  tradeTabMine.classList.toggle("active", tab === "mine");
+  tradeTabCreate.classList.toggle("active", tab === "create");
+  tradeTabCreate.style.display = tab === "create" ? "inline-block" : "none";
+  tradeExploreView.style.display = tab === "explore" ? "flex" : "none";
+  tradeMineView.style.display = tab === "mine" ? "flex" : "none";
+  tradeCreateView.style.display = tab === "create" ? "flex" : "none";
+}
+
+function populateTradeSeriesFilter() {
+  const current = tradeSeriesFilter.value;
+  tradeSeriesFilter.innerHTML = `<option value="all">Tutte le macchinette</option>` +
+    MACHINES.map((m) => `<option value="${m.prefix}">${m.title || m.prefix} (${m.prefix})</option>`).join("");
+  if (current) tradeSeriesFilter.value = current;
+}
+
+async function refreshMyLockedCounts() {
+  myOpenTradesCountByKey = {};
+  if (!sb || !currentUser) return;
+  const { data } = await sb
+    .from("trade_listings")
+    .select("offered_prize_key")
+    .eq("owner_id", currentUser.id)
+    .eq("status", "open");
+  (data || []).forEach((r) => {
+    myOpenTradesCountByKey[r.offered_prize_key] = (myOpenTradesCountByKey[r.offered_prize_key] || 0) + 1;
+  });
+}
+
+function getFreeQty(prizeKey) {
+  const inv = inventory.find((i) => i.key === prizeKey);
+  const total = inv ? inv.qty : 0;
+  const locked = myOpenTradesCountByKey[prizeKey] || 0;
+  return Math.max(0, total - locked);
+}
+
+async function loadExploreTrades() {
+  if (!sb || !currentUser) return;
+  await refreshMyLockedCounts();
+  const filter = tradeSeriesFilter.value || "all";
+
+  let query = sb
+    .from("trade_listings")
+    .select("*")
+    .eq("status", "open")
+    .neq("owner_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (filter !== "all") query = query.eq("machine_prefix", filter);
+
+  const { data, error } = await query;
+  if (error) { setTradeMsg(error.message, true); return; }
+
+  const rows = data || [];
+  tradeExploreList.innerHTML = rows.length === 0
+    ? `<div style="font-size:12.5px;color:#4b677f;text-align:center;padding:24px;">Nessuno scambio aperto per questa serie al momento.</div>`
+    : "";
+
+  rows.forEach((listing) => {
+    const offered = getPrizeInfoByKey(listing.offered_prize_key);
+    const row = document.createElement("div");
+    row.className = "admin-row";
+    row.style.flexDirection = "column";
+    row.style.alignItems = "stretch";
+
+    const wantedHtml = (listing.wanted_prize_keys || []).map((wk) => {
+      const wi = getPrizeInfoByKey(wk);
+      const canGive = getFreeQty(wk) >= 1;
+      return `
+        <span class="trade-mini-chip">
+          <img src="${wi.photo}" alt="" />
+          <span>${wi.name || wk}</span>
+          ${canGive ? `<button type="button" class="admin-btn" style="padding:3px 8px;font-size:11px;" data-give="${wk}">Scambia ora</button>` : ""}
+        </span>
+      `;
+    }).join("");
+
+    row.innerHTML = `
+      <div class="admin-row-info">
+        <img class="admin-thumb" src="${offered.photo}" alt="" />
+        <div>
+          <div style="font-size:13px;font-weight:800;">Offre: ${offered.name || offered.key}</div>
+          <div style="font-size:11px;color:#4b677f;">Serie: ${listing.machine_prefix} · Cerca uno tra questi:</div>
+        </div>
+      </div>
+      <div class="trade-mini-thumbs">${wantedHtml}</div>
+    `;
+
+    row.querySelectorAll("[data-give]").forEach((btn) => {
+      btn.onclick = async () => {
+        const giveKey = btn.dataset.give;
+        if (!confirm(`Confermi lo scambio 1:1? Dai ${giveKey} e ricevi ${offered.key} subito.`)) return;
+        btn.disabled = true;
+        setTradeMsg("Scambio in corso...");
+        const { error: exErr } = await sb.rpc("execute_trade", {
+          p_listing_id: listing.id,
+          p_buyer_prize_key: giveKey
+        });
+        if (exErr) {
+          sfxError();
+          setTradeMsg(exErr.message, true);
+          btn.disabled = false;
+          return;
+        }
+        sfxCoin();
+        setTradeMsg("Scambio completato! Inventario aggiornato.");
+        await loadCloudData(currentUser, true);
+        await loadExploreTrades();
+      };
+    });
+
+    tradeExploreList.appendChild(row);
+  });
+}
+
+async function loadMyTrades() {
+  if (!sb || !currentUser) return;
+  const { data: openRows } = await sb
+    .from("trade_listings")
+    .select("*")
+    .eq("owner_id", currentUser.id)
+    .eq("status", "open")
+    .order("created_at", { ascending: false });
+
+  tradeMyOpenList.innerHTML = (!openRows || openRows.length === 0)
+    ? `<div style="font-size:12px;color:#556;">Nessun annuncio aperto. Apri il tuo Inventario e clicca 🔄 su una sorpresina!</div>`
+    : "";
+
+  (openRows || []).forEach((l) => {
+    const offered = getPrizeInfoByKey(l.offered_prize_key);
+    const row = document.createElement("div");
+    row.className = "admin-row";
+    row.innerHTML = `
+      <div class="admin-row-info">
+        <img class="admin-thumb" src="${offered.photo}" alt="" />
+        <div>
+          <div style="font-size:13px;font-weight:800;">Offri: ${offered.name || offered.key}</div>
+          <div style="font-size:11px;color:#4b677f;">Cerchi: ${(l.wanted_prize_keys || []).join(", ")}</div>
+        </div>
+      </div>
+      <button type="button" class="admin-btn danger">Annulla</button>
+    `;
+    row.querySelector("button").onclick = async () => {
+      await sb.from("trade_listings").update({ status: "cancelled" }).eq("id", l.id);
+      setTradeMsg("Annuncio annullato, sorpresina tornata libera.");
+      await loadMyTrades();
+    };
+    tradeMyOpenList.appendChild(row);
+  });
+
+  const { data: histRows } = await sb
+    .from("trade_history")
+    .select("*")
+    .or(`user_a.eq.${currentUser.id},user_b.eq.${currentUser.id}`)
+    .order("created_at", { ascending: false })
+    .limit(10);
+
+  tradeHistoryList.innerHTML = (!histRows || histRows.length === 0)
+    ? `<div style="font-size:12px;color:#556;">Nessuno scambio completato finora.</div>`
+    : "";
+
+  (histRows || []).forEach((h) => {
+    const isA = h.user_a === currentUser.id;
+    const gave = getPrizeInfoByKey(isA ? h.user_a_gave : h.user_b_gave);
+    const rec = getPrizeInfoByKey(isA ? h.user_a_received : h.user_b_received);
+    const row = document.createElement("div");
+    row.className = "admin-row";
+    row.innerHTML = `
+      <div class="admin-row-info">
+        <img class="admin-thumb" src="${rec.photo}" alt="" />
+        <div style="font-size:12px;">
+          <b>Ricevuto:</b> ${rec.name || rec.key}<br>
+          <span style="color:#4b677f;">Dato: ${gave.name || gave.key}</span>
+        </div>
+      </div>
+    `;
+    tradeHistoryList.appendChild(row);
+  });
+}
+
+async function openCreateTradeForPrize(item) {
+  if (!currentUser) return;
+  await refreshMyLockedCounts();
+  if (getFreeQty(item.key) < 1) {
+    alert("Tutte le copie di questa sorpresina sono già impegnate in altri scambi aperti!");
+    return;
+  }
+
+  const prefix = item.key.split("-")[0];
+  const machine = MACHINES.find((m) => m.prefix === prefix);
+  if (!machine) return;
+
+  tradeCreateItem = { ...item, prefix };
+  tradeSelectedWanted.clear();
+  tradeOfferThumb.src = item.photo;
+  tradeOfferTitle.textContent = `Offri: ${item.key} (serie ${prefix})`;
+  tradeWantedGrid.innerHTML = "";
+
+  (machine.activePrizes || []).forEach((p) => {
+    if (p.key === item.key) return;
+    const tile = document.createElement("div");
+    tile.className = "trade-pick-tile";
+    tile.innerHTML = `<img src="${p.photo}" alt="${p.key}" />`;
+    tile.onclick = () => {
+      if (tradeSelectedWanted.has(p.key)) {
+        tradeSelectedWanted.delete(p.key);
+        tile.classList.remove("selected");
+      } else {
+        tradeSelectedWanted.add(p.key);
+        tile.classList.add("selected");
+      }
+    };
+    tradeWantedGrid.appendChild(tile);
+  });
+
+  closeInventory();
+  setTradeMsg("");
+  showTradeTab("create");
+  tradeModal.classList.add("open");
+}
+
+tradePublishBtn.onclick = async () => {
+  if (!tradeCreateItem || tradeSelectedWanted.size === 0) {
+    setTradeMsg("Seleziona almeno una sorpresina desiderata!", true);
+    return;
+  }
+  tradePublishBtn.disabled = true;
+  setTradeMsg("Pubblicazione in corso...");
+  try {
+    const { error } = await sb.rpc("create_trade_listing", {
+      p_machine_prefix: tradeCreateItem.prefix,
+      p_offered_prize_key: tradeCreateItem.key,
+      p_wanted_prize_keys: [...tradeSelectedWanted]
+    });
+    if (error) throw error;
+    setTradeMsg("Scambio pubblicato!");
+    showTradeTab("mine");
+    await loadMyTrades();
+  } catch (err) {
+    setTradeMsg(err.message || "Errore pubblicazione", true);
+  } finally {
+    tradePublishBtn.disabled = false;
+  }
+};
+
+document.getElementById("tradeCancelCreateBtn").onclick = () => {
+  showTradeTab("explore");
+  loadExploreTrades();
+};
+tradeTabExplore.onclick = () => { setTradeMsg(""); showTradeTab("explore"); loadExploreTrades(); };
+tradeTabMine.onclick = () => { setTradeMsg(""); showTradeTab("mine"); loadMyTrades(); };
+tradeSeriesFilter.onchange = loadExploreTrades;
+
+tradeBtn.onclick = () => {
+  setTradeMsg("");
+  populateTradeSeriesFilter();
+  showTradeTab("explore");
+  tradeModal.classList.add("open");
+  loadExploreTrades();
+};
+closeTradeBtn.onclick = () => tradeModal.classList.remove("open");
+tradeModal.addEventListener("click", (e) => { if (e.target === tradeModal) tradeModal.classList.remove("open"); });
+
+/* Mostra il tasto Scambi solo da loggati */
+const _origUpdateAuthUI_Trade = updateAuthUI;
+updateAuthUI = function() {
+  _origUpdateAuthUI_Trade();
+  tradeBtn.style.display = currentUser ? "inline-flex" : "none";
+};
+
+/* Aggiunge il bottoncino 🔄 sulle tessere dell'inventario */
+const _origUpdateInventoryUI_Trade = updateInventoryUI;
+updateInventoryUI = function() {
+  _origUpdateInventoryUI_Trade();
+  if (!currentUser || inventory.length === 0) return;
+  const tiles = invGrid.querySelectorAll(".inv-tile");
+  tiles.forEach((tile, i) => {
+    const item = inventory[i];
+    if (!item) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "inv-trade-btn";
+    btn.title = "Metti in scambio";
+    btn.textContent = "🔄";
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      openCreateTradeForPrize(item);
+    };
+    tile.appendChild(btn);
+  });
 };
 
 bootApp();
