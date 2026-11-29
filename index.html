@@ -2506,12 +2506,12 @@
     filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4));
   }
 
-  /* --- Stato Macchinetta Esaurita (Stock 0) --- */
+    /* --- Stato Macchinetta Esaurita (Stock 0) --- */
   .poster-soldout-overlay {
     position: absolute;
     inset: 0;
     z-index: 4;
-    background: rgba(15, 22, 32, 0.48);
+    background: transparent;
     display: none;
     align-items: center;
     justify-content: center;
@@ -2519,6 +2519,14 @@
   }
   .machine-stage.is-soldout .poster-soldout-overlay {
     display: flex;
+  }
+  .poster-soldout-img {
+    width: 84%;
+    max-height: 84%;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.38));
   }
   .poster-soldout-badge {
     background: linear-gradient(135deg, #e53935, #b71c1c);
@@ -2533,11 +2541,7 @@
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
     text-transform: uppercase;
   }
-  .machine-stage.is-soldout .poster-img {
-    filter: grayscale(65%) brightness(0.8);
-  }
 
-  
 </style>
 </head>
 <body>
@@ -6004,13 +6008,21 @@ function updateMachineSoldOutUI(idx) {
   const posterWin = document.getElementById(`posterWin-${idx}`);
   if (!m || !stage || !mImg || !posterWin) return;
 
-  /* Crea l'overlay ESAURITO dentro la locandina se non esiste ancora */
-  if (!posterWin.querySelector(".poster-soldout-overlay")) {
+    if (!posterWin.querySelector(".poster-soldout-overlay")) {
     const ov = document.createElement("div");
     ov.className = "poster-soldout-overlay";
-    ov.innerHTML = `<span class="poster-soldout-badge">ESAURITO</span>`;
+    ov.innerHTML = `
+      <img
+        src="public/esaurito.png"
+        alt="Esaurito"
+        class="poster-soldout-img"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';"
+      />
+      <span class="poster-soldout-badge" style="display:none;">ESAURITO</span>
+    `;
     posterWin.appendChild(ov);
   }
+
 
   const isSoldOut = dbCatalogActive && !hasAvailableStock(idx);
   stage.classList.toggle("is-soldout", isSoldOut);
