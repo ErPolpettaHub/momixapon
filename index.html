@@ -2612,19 +2612,29 @@
 
 
 /* --- Sfondo login-bg.png per Scambi, Spedizioni e Notifiche --- */
-  .trade-card {
-    background: url("public/login-bg.png") center / 100% 100% no-repeat;
-    border: none;
-    box-shadow: none;
-    border-radius: 0;
-    padding: 28px 26px 24px;
-    overflow: visible;
-    filter: drop-shadow(0 18px 34px rgba(20, 42, 66, 0.32));
+.trade-card .trade-header {
+    position: relative;
+    background: transparent !important;
+    color: #1a3347;
+    padding: 4px 38px 10px;
+    justify-content: center;
+    margin-bottom: 4px;
   }
-  .trade-card .trade-header {
-    border-radius: 16px;
-    margin-bottom: 8px;
+  .trade-header-img {
+    height: clamp(46px, 7.5vh, 66px);
+    width: auto;
+    max-width: 82%;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.2));
   }
+  .trade-card .trade-header .btn-pill {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
   .trade-card .admin-tabs {
     background: rgba(255, 255, 255, 0.75);
     border: 1px solid rgba(110, 150, 185, 0.24);
@@ -2643,7 +2653,7 @@
       padding: 22px 16px 18px;
     }
   }
-  
+
 </style>
 </head>
 <body>
@@ -3075,8 +3085,14 @@
   <!-- Modale Area Scambi 1:1 -->
   <div class="trade-modal" id="tradeModal" role="dialog" aria-modal="true" aria-label="Area Scambi">
     <div class="trade-card">
-      <div class="trade-header">
-        <h2>🔄 Area Scambi (1:1 per serie)</h2>
+<div class="trade-header">
+        <img
+          src="public/scambi.png"
+          alt="Area Scambi"
+          class="trade-header-img"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+        />
+        <h2 style="display:none;">🔄 Area Scambi</h2>
         <button type="button" class="btn-pill" id="closeTradeBtn">✕</button>
       </div>
       <div class="admin-tabs">
@@ -3141,8 +3157,14 @@
 <!-- Modale Spedizioni Utente -->
   <div class="trade-modal" id="shipModal" role="dialog" aria-modal="true" aria-label="Richiedi Spedizione">
     <div class="trade-card">
-      <div class="trade-header" style="background:linear-gradient(135deg, #2eb872, #1b8a4e);">
-        <h2>📦 Spedizione Sorpresine</h2>
+<div class="trade-header">
+        <img
+          src="public/spedisci.png"
+          alt="Spedizioni"
+          class="trade-header-img"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+        />
+        <h2 style="display:none;">📦 Spedizioni</h2>
         <button type="button" class="btn-pill" id="closeShipBtn">✕</button>
       </div>
       <div class="admin-tabs">
