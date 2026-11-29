@@ -2506,7 +2506,38 @@
     filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4));
   }
 
+  /* --- Stato Macchinetta Esaurita (Stock 0) --- */
+  .poster-soldout-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: rgba(15, 22, 32, 0.48);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .machine-stage.is-soldout .poster-soldout-overlay {
+    display: flex;
+  }
+  .poster-soldout-badge {
+    background: linear-gradient(135deg, #e53935, #b71c1c);
+    color: #fff;
+    font-size: clamp(14px, 4vw, 22px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    padding: 6px 18px;
+    border: 2.5px solid #fff;
+    border-radius: 10px;
+    transform: rotate(-12deg);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    text-transform: uppercase;
+  }
+  .machine-stage.is-soldout .poster-img {
+    filter: grayscale(65%) brightness(0.8);
+  }
 
+  
 </style>
 </head>
 <body>
@@ -5958,7 +5989,57 @@ updateAuthUI = function() {
   checkUnreadNotifications();
 };
 
+/* --- Cambio Immagine Macchinetta Vuota + Sovraimpressione ESAURITO --- */
+const EMPTY_MACHINE_PNG = "public/macchinetta_vuota.png";
+let hasEmptyMachinePng = false;
+checkImageExists(EMPTY_MACHINE_PNG).then((ok) => {
+  hasEmptyMachinePng = ok;
+  updateAllMachinesSoldOutUI();
+});
 
+function updateMachineSoldOutUI(idx) {
+  const m = MACHINES[idx];
+  const stage = document.getElementById(`stage-${idx}`);
+  const mImg = document.getElementById(`mPhoto-${idx}`);
+  const posterWin = document.getElementById(`posterWin-${idx}`);
+  if (!m || !stage || !mImg || !posterWin) return;
+
+  /* Crea l'overlay ESAURITO dentro la locandina se non esiste ancora */
+  if (!posterWin.querySelector(".poster-soldout-overlay")) {
+    const ov = document.createElement("div");
+    ov.className = "poster-soldout-overlay";
+    ov.innerHTML = `<span class="poster-soldout-badge">ESAURITO</span>`;
+    posterWin.appendChild(ov);
+  }
+
+  const isSoldOut = dbCatalogActive && !hasAvailableStock(idx);
+  stage.classList.toggle("is-soldout", isSoldOut);
+
+  const desiredSrc = (isSoldOut && hasEmptyMachinePng) ? EMPTY_MACHINE_PNG : m.machinePhoto;
+  if (mImg.dataset.currentSrc !== desiredSrc) {
+    mImg.dataset.currentSrc = desiredSrc;
+    mImg.src = desiredSrc;
+  }
+}
+
+function updateAllMachinesSoldOutUI() {
+  MACHINES.forEach((_, idx) => updateMachineSoldOutUI(idx));
+}
+
+/* Aggiorna lo stato esaurito al render del corridoio e dopo ogni estrazione */
+const _origRenderCorridor_SoldOut = renderCorridor;
+renderCorridor = function() {
+  _origRenderCorridor_SoldOut();
+  updateAllMachinesSoldOutUI();
+};
+
+const _origUpdateInventoryUI_SoldOut = updateInventoryUI;
+updateInventoryUI = function() {
+  _origUpdateInventoryUI_SoldOut();
+  updateAllMachinesSoldOutUI();
+};
+
+  
 bootApp();
 </script>
 </body>
