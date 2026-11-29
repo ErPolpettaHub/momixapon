@@ -2811,10 +2811,25 @@
         </form>
       </div>
 
-      <div id="authUserView" class="auth-profile-box" style="display:none;">
+<div id="authUserView" class="auth-profile-box" style="display:none;">
         <h2 class="auth-title">Profilo attivo</h2>
-        <p class="auth-desc">Il tuo inventario e il tuo credito sono sincronizzati automaticamente sul tuo account.</p>
         <div class="auth-user-pill" id="authUserEmail"></div>
+
+        <form class="auth-form" id="profileShipForm" style="gap:7px;">
+          <div style="font-size:12px;font-weight:900;color:#1a3347;margin-top:2px;">📦 Dati di spedizione</div>
+          <input class="auth-input" id="profFullName" placeholder="Nome e Cognome" required />
+          <input class="auth-input" id="profAddress" placeholder="Via / Piazza e numero civico" required />
+          <div style="display:grid;grid-template-columns:1fr 1.6fr 0.7fr;gap:6px;">
+            <input class="auth-input" id="profZip" placeholder="CAP" maxlength="10" required />
+            <input class="auth-input" id="profCity" placeholder="Città" required />
+            <input class="auth-input" id="profProv" placeholder="PR" maxlength="4" required />
+          </div>
+          <input class="auth-input" id="profPhone" type="tel" placeholder="Telefono (per il corriere)" required />
+          <input class="auth-input" id="profNotes" placeholder="Note citofono / consegna (opzionale)" />
+          <button class="auth-submit" id="saveProfileBtn" type="submit" style="padding:10px;">Salva dati spedizione</button>
+          <div class="auth-msg" id="profMsg"></div>
+        </form>
+
         <button type="button" class="auth-logout-btn" id="logoutBtn">Esci dall'account</button>
       </div>
     </div>
@@ -6051,6 +6066,73 @@ updateInventoryUI = function() {
   updateAllMachinesSoldOutUI();
 };
 
+/* --- Profilo Utente & Dati di Spedizione (Step 5A) --- */
+let userProfile = {};
+const profFullName = document.getElementById("profFullName");
+const profAddress = document.getElementById("profAddress");
+const profZip = document.getElementById("profZip");
+const profCity = document.getElementById("profCity");
+const profProv = document.getElementById("profProv");
+const profPhone = document.getElementById("profPhone");
+const profNotes = document.getElementById("profNotes");
+const profMsg = document.getElementById("profMsg");
+const saveProfileBtn = document.getElementById("saveProfileBtn");
+
+async function loadUserShippingProfile() {
+  if (!sb || !currentUser) { userProfile = {}; return; }
+  const { data } = await sb
+    .from("profiles")
+    .select("full_name, address, zip_code, city, province, phone, notes")
+    .eq("id", currentUser.id)
+    .maybeSingle();
+
+  userProfile = data || {};
+  profFullName.value = userProfile.full_name || "";
+  profAddress.value = userProfile.address || "";
+  profZip.value = userProfile.zip_code || "";
+  profCity.value = userProfile.city || "";
+  profProv.value = userProfile.province || "";
+  profPhone.value = userProfile.phone || "";
+  profNotes.value = userProfile.notes || "";
+}
+
+document.getElementById("profileShipForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!sb || !currentUser) return;
+  saveProfileBtn.disabled = true;
+  profMsg.textContent = "";
+  profMsg.classList.remove("ok");
+
+  const payload = {
+    id: currentUser.id,
+    full_name: profFullName.value.trim(),
+    address: profAddress.value.trim(),
+    zip_code: profZip.value.trim(),
+    city: profCity.value.trim(),
+    province: profProv.value.trim().toUpperCase(),
+    phone: profPhone.value.trim(),
+    notes: profNotes.value.trim(),
+    updated_at: new Date().toISOString()
+  };
+
+  const { error } = await sb.from("profiles").upsert(payload);
+  saveProfileBtn.disabled = false;
+  if (error) {
+    profMsg.textContent = "Errore salvataggio: " + error.message;
+  } else {
+    userProfile = payload;
+    profMsg.classList.add("ok");
+    profMsg.textContent = "Dati di spedizione salvati!";
+  }
+});
+
+const _origOpenAuthModal_Prof = openAuthModal;
+openAuthModal = function(customDesc = null) {
+  profMsg.textContent = "";
+  profMsg.classList.remove("ok");
+  _origOpenAuthModal_Prof(customDesc);
+  if (currentUser) loadUserShippingProfile();
+};
   
 bootApp();
 </script>
