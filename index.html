@@ -2542,6 +2542,65 @@
     text-transform: uppercase;
   }
 
+/* --- Spedizioni (Step 5B) --- */
+  .inv-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ship-qty-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ship-qty-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(30, 54, 74, 0.2);
+    background: #fff;
+    color: #1a3347;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .ship-qty-btn:active { transform: scale(0.9); }
+  .ship-qty-val {
+    min-width: 22px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 900;
+  }
+  .ship-summary-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #eef7ff;
+    border: 1.5px solid #b6dcf7;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #1a3347;
+    flex-wrap: wrap;
+  }
+  .ship-status-pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    background: #e6f0f8;
+    color: #1e364a;
+  }
+  .ship-status-pill.shipped { background: #dff5e7; color: #157347; }
+  .ship-status-pill.preparing { background: #fff3cd; color: #856404; }
+  .ship-status-pill.delivered { background: #d1e7dd; color: #0f5132; }
+  .ship-status-pill.cancelled { background: #fdecec; color: #c9202a; }
+
 </style>
 </head>
 <body>
@@ -2870,14 +2929,24 @@
       <div class="inv-grid" id="invGrid"></div>
 <div class="inv-footer">
         <span id="invSyncLabel" style="display:none;"></span>
-<button type="button" class="inv-trade-footer-btn" id="tradeBtn" title="Area Scambi">
-          <img
-            src="public/scambi.png"
-            alt="Area Scambi"
-            onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"
-          />
-          <span class="btn-pill" style="display:none;background:linear-gradient(135deg,#4da3e0,#2c7ec2);color:#fff;border:none;">🔄 Area Scambi</span>
-        </button>
+        <div class="inv-footer-actions">
+          <button type="button" class="inv-trade-footer-btn" id="tradeBtn" title="Area Scambi">
+            <img
+              src="public/scambi.png"
+              alt="Area Scambi"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"
+            />
+            <span class="btn-pill" style="display:none;background:linear-gradient(135deg,#4da3e0,#2c7ec2);color:#fff;border:none;">🔄 Scambi</span>
+          </button>
+          <button type="button" class="inv-trade-footer-btn" id="shipBtn" title="Richiedi Spedizione">
+            <img
+              src="public/spedisci.png"
+              alt="Spedisci"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"
+            />
+            <span class="btn-pill" style="display:none;background:linear-gradient(135deg,#2eb872,#1b8a4e);color:#fff;border:none;">📦 Spedisci</span>
+          </button>
+        </div>
         <button class="btn-clear" id="clearInvBtn" style="display:none;">Svuota</button>
       </div>
     </aside>
@@ -2969,6 +3038,7 @@
       <div class="admin-tabs">
         <button type="button" class="admin-tab active" id="adminTabMachines">Macchinette</button>
         <button type="button" class="admin-tab" id="adminTabPrizes">Sorpresine &amp; Stock</button>
+        <button type="button" class="admin-tab" id="adminTabShipments">📦 Spedizioni</button>
       </div>
       <div class="admin-body">
         <div class="admin-msg" id="adminMsg"></div>
@@ -3026,6 +3096,13 @@
               </div>
               <button type="submit" class="admin-btn" id="admSavePrizeBtn">+ Aggiungi Sorpresina</button>
             </form>
+            <!-- TAB SPEDIZIONI ADMIN -->
+        <div id="adminShipmentsView" style="display:none;flex-direction:column;gap:12px;">
+          <div class="admin-box">
+            <h3>Ordini di spedizione</h3>
+            <div class="admin-list" id="adminShipmentsList"></div>
+          </div>
+        </div>
           </div>
 
           <div class="admin-box">
@@ -3103,7 +3180,56 @@
       </div>
     </div>
   </div>
-  
+<!-- Modale Spedizioni Utente -->
+  <div class="trade-modal" id="shipModal" role="dialog" aria-modal="true" aria-label="Richiedi Spedizione">
+    <div class="trade-card">
+      <div class="trade-header" style="background:linear-gradient(135deg, #2eb872, #1b8a4e);">
+        <h2>📦 Spedizione Sorpresine</h2>
+        <button type="button" class="btn-pill" id="closeShipBtn">✕</button>
+      </div>
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" id="shipTabNew">Nuova spedizione</button>
+        <button type="button" class="admin-tab" id="shipTabHistory">Le mie spedizioni</button>
+      </div>
+      <div class="admin-body">
+        <div class="admin-msg" id="shipMsg"></div>
+
+        <!-- NUOVA SPEDIZIONE -->
+        <div id="shipNewView" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="admin-box">
+            <h3>1. Scegli le sorpresine da spedire</h3>
+            <div style="font-size:11.5px;color:#4b677f;">Spedizione <b>€3</b> per 1–2 sorpresine · <b>Gratis da 3 in su</b>. Le copie in scambio aperto non sono selezionabili.</div>
+            <div class="admin-list" id="shipPickList"></div>
+            <div class="ship-summary-bar">
+              <span id="shipSelectedCount">0 sorpresine selezionate</span>
+              <span id="shipCostLabel">Costo: €0</span>
+            </div>
+          </div>
+
+          <div class="admin-box">
+            <h3>2. Indirizzo di consegna</h3>
+            <form id="shipConfirmForm" style="display:flex;flex-direction:column;gap:8px;">
+              <input class="admin-input" id="shipFullName" placeholder="Nome e Cognome" required />
+              <input class="admin-input" id="shipAddress" placeholder="Via / Piazza e numero civico" required />
+              <div style="display:grid;grid-template-columns:1fr 1.6fr 0.7fr;gap:6px;">
+                <input class="admin-input" id="shipZip" placeholder="CAP" maxlength="10" required />
+                <input class="admin-input" id="shipCity" placeholder="Città" required />
+                <input class="admin-input" id="shipProv" placeholder="PR" maxlength="4" required />
+              </div>
+              <input class="admin-input" id="shipPhone" type="tel" placeholder="Telefono (per il corriere)" required />
+              <input class="admin-input" id="shipNotes" placeholder="Note citofono / consegna (opzionale)" />
+              <button type="submit" class="admin-btn" id="shipConfirmBtn" style="background:linear-gradient(135deg,#2eb872,#1b8a4e);padding:11px;">Conferma spedizione</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- STORICO SPEDIZIONI UTENTE -->
+        <div id="shipHistoryView" style="display:none;flex-direction:column;gap:12px;">
+          <div class="admin-list" id="shipUserHistoryList"></div>
+        </div>
+      </div>
+    </div>
+  </div>  
 <script>
 /* --- Configurazione Supabase --- */
 const SUPABASE_URL = "https://wsppmilxgbyrtojaiten.supabase.co";
@@ -6133,7 +6259,415 @@ openAuthModal = function(customDesc = null) {
   _origOpenAuthModal_Prof(customDesc);
   if (currentUser) loadUserShippingProfile();
 };
-  
+
+/* --- Spedizioni Utente, Gestione Admin & Notifiche Tracking (Step 5B) --- */
+const shipBtn = document.getElementById("shipBtn");
+const shipModal = document.getElementById("shipModal");
+const closeShipBtn = document.getElementById("closeShipBtn");
+const shipMsg = document.getElementById("shipMsg");
+const shipTabNew = document.getElementById("shipTabNew");
+const shipTabHistory = document.getElementById("shipTabHistory");
+const shipNewView = document.getElementById("shipNewView");
+const shipHistoryView = document.getElementById("shipHistoryView");
+const shipPickList = document.getElementById("shipPickList");
+const shipSelectedCount = document.getElementById("shipSelectedCount");
+const shipCostLabel = document.getElementById("shipCostLabel");
+const shipConfirmBtn = document.getElementById("shipConfirmBtn");
+const shipUserHistoryList = document.getElementById("shipUserHistoryList");
+
+const SHIP_STATUS_LABELS = {
+  pending: "In attesa",
+  preparing: "In preparazione",
+  shipped: "Spedito",
+  delivered: "Consegnato",
+  cancelled: "Annullato"
+};
+
+let shipSelection = {};
+
+function setShipMsg(text, isErr = false) {
+  shipMsg.textContent = text;
+  shipMsg.classList.toggle("err", isErr);
+}
+
+function updateShipSummary() {
+  const total = Object.values(shipSelection).reduce((s, q) => s + q, 0);
+  const cost = total === 0 ? 0 : (total < 3 ? 3 : 0);
+  shipSelectedCount.textContent = `${total} ${total === 1 ? "sorpresina selezionata" : "sorpresine selezionate"}`;
+  shipCostLabel.textContent = total === 0
+    ? "Seleziona almeno 1 pezzo"
+    : (cost === 0 ? "Spedizione: GRATIS 🎉" : `Spedizione: €${cost}`);
+}
+
+function fillShipAddressFromProfile() {
+  document.getElementById("shipFullName").value = userProfile.full_name || "";
+  document.getElementById("shipAddress").value = userProfile.address || "";
+  document.getElementById("shipZip").value = userProfile.zip_code || "";
+  document.getElementById("shipCity").value = userProfile.city || "";
+  document.getElementById("shipProv").value = userProfile.province || "";
+  document.getElementById("shipPhone").value = userProfile.phone || "";
+  document.getElementById("shipNotes").value = userProfile.notes || "";
+}
+
+async function renderShipPickList() {
+  await refreshMyLockedCounts();
+  shipSelection = {};
+  shipPickList.innerHTML = "";
+
+  const availableItems = inventory
+    .map((item) => ({ ...item, freeQty: getFreeQty(item.key) }))
+    .filter((item) => item.freeQty > 0);
+
+  if (availableItems.length === 0) {
+    shipPickList.innerHTML = `<div style="font-size:12px;color:#556;padding:10px 0;">Nessuna sorpresina libera da spedire (controlla eventuali annunci di scambio aperti).</div>`;
+    updateShipSummary();
+    return;
+  }
+
+  availableItems.forEach((item) => {
+    const info = getPrizeInfoByKey(item.key);
+    shipSelection[item.key] = 0;
+
+    const row = document.createElement("div");
+    row.className = "admin-row";
+    row.innerHTML = `
+      <div class="admin-row-info">
+        <img class="admin-thumb" src="${item.photo}" alt="" />
+        <div>
+          <div style="font-size:13px;font-weight:800;">${info.name || item.key}</div>
+          <div style="font-size:11px;color:#4b677f;">Disponibili: <b>${item.freeQty}</b></div>
+        </div>
+      </div>
+      <div class="ship-qty-ctrl">
+        <button type="button" class="ship-qty-btn" data-act="minus">−</button>
+        <span class="ship-qty-val">0</span>
+        <button type="button" class="ship-qty-btn" data-act="plus">+</button>
+      </div>
+    `;
+    const valEl = row.querySelector(".ship-qty-val");
+    row.querySelector('[data-act="minus"]').onclick = () => {
+      if (shipSelection[item.key] > 0) {
+        shipSelection[item.key]--;
+        valEl.textContent = shipSelection[item.key];
+        updateShipSummary();
+      }
+    };
+    row.querySelector('[data-act="plus"]').onclick = () => {
+      if (shipSelection[item.key] < item.freeQty) {
+        shipSelection[item.key]++;
+        valEl.textContent = shipSelection[item.key];
+        updateShipSummary();
+      }
+    };
+    shipPickList.appendChild(row);
+  });
+
+  updateShipSummary();
+}
+
+async function loadUserShipmentsHistory() {
+  if (!sb || !currentUser) return;
+  const { data: rows, error } = await sb
+    .from("shipments")
+    .select("*, shipment_items(*)")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) { setShipMsg(error.message, true); return; }
+  shipUserHistoryList.innerHTML = (!rows || rows.length === 0)
+    ? `<div style="font-size:12.5px;color:#4b677f;text-align:center;padding:24px;">Non hai ancora richiesto nessuna spedizione.</div>`
+    : "";
+
+  (rows || []).forEach((s) => {
+    const itemsHtml = (s.shipment_items || []).map((it) => `
+      <span class="trade-mini-chip">
+        <img src="${it.photo_url}" alt="" />
+        <span>${it.prize_name || it.prize_key} x${it.qty}</span>
+      </span>
+    `).join("");
+
+    const dateStr = new Date(s.created_at).toLocaleDateString("it-IT");
+    const row = document.createElement("div");
+    row.className = "admin-row";
+    row.style.flexDirection = "column";
+    row.style.alignItems = "stretch";
+    row.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div style="font-size:13px;font-weight:900;">Ordine del ${dateStr} · ${s.total_items} pz (${s.shipping_cost > 0 ? "€" + s.shipping_cost : "Gratis"})</div>
+        <span class="ship-status-pill ${s.status}">${SHIP_STATUS_LABELS[s.status] || s.status}</span>
+      </div>
+      <div class="trade-mini-thumbs">${itemsHtml}</div>
+      <div style="font-size:11.5px;color:#4b677f;">
+        ${s.full_name} — ${s.address}, ${s.zip_code} ${s.city} (${s.province})
+        ${s.tracking_code ? `<br><b>Tracking:</b> ${s.tracking_code}` : ""}
+      </div>
+    `;
+    shipUserHistoryList.appendChild(row);
+  });
+}
+
+document.getElementById("shipConfirmForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const items = Object.entries(shipSelection)
+    .filter(([, qty]) => qty > 0)
+    .map(([prize_key, qty]) => ({ prize_key, qty }));
+
+  if (items.length === 0) {
+    setShipMsg("Seleziona almeno una sorpresina da spedire!", true);
+    return;
+  }
+
+  const total = items.reduce((s, i) => s + i.qty, 0);
+  const cost = total < 3 ? 3 : 0;
+  if (cost > 0 && credit < cost) {
+    sfxError();
+    setShipMsg(`Credito insufficiente: servono €${cost} per spedire meno di 3 sorpresine.`, true);
+    return;
+  }
+
+  if (!confirm(`Confermi la spedizione di ${total} sorpresine${cost > 0 ? ` al costo di €${cost}` : " (GRATIS)"}? I pezzi verranno rimossi dall'inventario.`)) {
+    return;
+  }
+
+  shipConfirmBtn.disabled = true;
+  setShipMsg("Invio richiesta di spedizione...");
+  try {
+    const p_shipping = {
+      full_name: document.getElementById("shipFullName").value.trim(),
+      address: document.getElementById("shipAddress").value.trim(),
+      zip_code: document.getElementById("shipZip").value.trim(),
+      city: document.getElementById("shipCity").value.trim(),
+      province: document.getElementById("shipProv").value.trim().toUpperCase(),
+      phone: document.getElementById("shipPhone").value.trim(),
+      notes: document.getElementById("shipNotes").value.trim()
+    };
+
+    const { data, error } = await sb.rpc("create_shipment", { p_items: items, p_shipping });
+    if (error || !data || !data.ok) throw new Error(error ? error.message : "Errore spedizione");
+
+    userProfile = { ...userProfile, ...p_shipping };
+    credit = data.new_credit;
+    updateCreditUI(true);
+    await loadCloudData(currentUser, true);
+    sfxCoin();
+    setShipMsg("Spedizione confermata! La trovi qui sotto in 'Le mie spedizioni'.");
+
+    shipTabNew.classList.remove("active");
+    shipTabHistory.classList.add("active");
+    shipNewView.style.display = "none";
+    shipHistoryView.style.display = "flex";
+    await loadUserShipmentsHistory();
+  } catch (err) {
+    sfxError();
+    setShipMsg(err.message || "Errore durante la spedizione", true);
+  } finally {
+    shipConfirmBtn.disabled = false;
+  }
+});
+
+shipTabNew.onclick = () => {
+  setShipMsg("");
+  shipTabNew.classList.add("active");
+  shipTabHistory.classList.remove("active");
+  shipNewView.style.display = "flex";
+  shipHistoryView.style.display = "none";
+  renderShipPickList();
+};
+shipTabHistory.onclick = () => {
+  setShipMsg("");
+  shipTabHistory.classList.add("active");
+  shipTabNew.classList.remove("active");
+  shipNewView.style.display = "none";
+  shipHistoryView.style.display = "flex";
+  loadUserShipmentsHistory();
+};
+
+shipBtn.onclick = async () => {
+  closeInventory();
+  setShipMsg("");
+  shipTabNew.classList.add("active");
+  shipTabHistory.classList.remove("active");
+  shipNewView.style.display = "flex";
+  shipHistoryView.style.display = "none";
+  shipModal.classList.add("open");
+  await loadUserShippingProfile();
+  fillShipAddressFromProfile();
+  await renderShipPickList();
+};
+closeShipBtn.onclick = () => shipModal.classList.remove("open");
+shipModal.addEventListener("click", (e) => { if (e.target === shipModal) shipModal.classList.remove("open"); });
+
+/* Mostra il tasto Spedisci solo da loggati */
+const _origUpdateAuthUI_Ship = updateAuthUI;
+updateAuthUI = function() {
+  _origUpdateAuthUI_Ship();
+  shipBtn.style.display = currentUser ? "inline-flex" : "none";
+};
+
+/* --- Scheda Spedizioni nel Pannello Admin --- */
+const adminTabShipments = document.getElementById("adminTabShipments");
+const adminShipmentsView = document.getElementById("adminShipmentsView");
+const adminShipmentsList = document.getElementById("adminShipmentsList");
+
+const _origAdmTabM = adminTabMachines.onclick;
+adminTabMachines.onclick = () => {
+  _origAdmTabM();
+  adminTabShipments.classList.remove("active");
+  adminShipmentsView.style.display = "none";
+};
+const _origAdmTabP = adminTabPrizes.onclick;
+adminTabPrizes.onclick = () => {
+  _origAdmTabP();
+  adminTabShipments.classList.remove("active");
+  adminShipmentsView.style.display = "none";
+};
+
+async function loadAdminShipments() {
+  const { data: rows, error } = await sb
+    .from("shipments")
+    .select("*, shipment_items(*)")
+    .order("created_at", { ascending: false });
+
+  if (error) { setAdminMsg(error.message, true); return; }
+  adminShipmentsList.innerHTML = (!rows || rows.length === 0)
+    ? `<div style="font-size:12px;color:#556;">Nessuna richiesta di spedizione ricevuta.</div>`
+    : "";
+
+  (rows || []).forEach((s) => {
+    const itemsHtml = (s.shipment_items || []).map((it) => `
+      <span class="trade-mini-chip">
+        <img src="${it.photo_url}" alt="" />
+        <span>${it.prize_name || it.prize_key} <b>x${it.qty}</b></span>
+      </span>
+    `).join("");
+
+    const dateStr = new Date(s.created_at).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" });
+    const row = document.createElement("div");
+    row.className = "admin-row";
+    row.style.flexDirection = "column";
+    row.style.alignItems = "stretch";
+    row.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div style="font-size:13px;font-weight:900;">${s.full_name} <span style="font-weight:600;color:#4b677f;">(${s.user_email || ""})</span></div>
+        <span style="font-size:11px;color:#4b677f;">${dateStr} · ${s.total_items} pz</span>
+      </div>
+      <div style="font-size:12px;color:#1a3347;line-height:1.4;">
+        📍 ${s.address}, ${s.zip_code} ${s.city} (${s.province}) · 📞 ${s.phone}
+        ${s.notes ? `<br>📝 ${s.notes}` : ""}
+      </div>
+      <div class="trade-mini-thumbs">${itemsHtml}</div>
+      <div class="admin-row-actions" style="margin-top:4px;">
+        <select class="admin-select" style="width:auto;padding:6px 10px;">
+          <option value="pending" ${s.status === "pending" ? "selected" : ""}>In attesa</option>
+          <option value="preparing" ${s.status === "preparing" ? "selected" : ""}>In preparazione</option>
+          <option value="shipped" ${s.status === "shipped" ? "selected" : ""}>Spedito</option>
+          <option value="delivered" ${s.status === "delivered" ? "selected" : ""}>Consegnato</option>
+          <option value="cancelled" ${s.status === "cancelled" ? "selected" : ""}>Annullato</option>
+        </select>
+        <input class="admin-input" style="flex:1;min-width:140px;padding:6px 10px;" placeholder="Codice tracking" value="${s.tracking_code || ""}" />
+        <button type="button" class="admin-btn">Aggiorna</button>
+      </div>
+    `;
+
+    const sel = row.querySelector("select");
+    const trk = row.querySelector("input");
+    const btn = row.querySelector("button");
+    btn.onclick = async () => {
+      btn.disabled = true;
+      const newStatus = sel.value;
+      const newTrack = trk.value.trim();
+      const notifyUser = (newStatus === "shipped" || newStatus === "delivered") && (newStatus !== s.status || newTrack !== (s.tracking_code || ""));
+
+      const { error: upErr } = await sb
+        .from("shipments")
+        .update({
+          status: newStatus,
+          tracking_code: newTrack || null,
+          seen_by_user: notifyUser ? false : s.seen_by_user,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", s.id);
+
+      btn.disabled = false;
+      if (upErr) {
+        setAdminMsg("Errore aggiornamento: " + upErr.message, true);
+      } else {
+        setAdminMsg(`Ordine di ${s.full_name} aggiornato (${SHIP_STATUS_LABELS[newStatus]})!`);
+        await loadAdminShipments();
+      }
+    };
+    adminShipmentsList.appendChild(row);
+  });
+}
+
+adminTabShipments.onclick = () => {
+  adminTabShipments.classList.add("active");
+  adminTabMachines.classList.remove("active");
+  adminTabPrizes.classList.remove("active");
+  adminMachinesView.style.display = "none";
+  adminPrizesView.style.display = "none";
+  adminShipmentsView.style.display = "flex";
+  loadAdminShipments();
+};
+
+/* --- Estende la Campanella 🔔 anche alle notifiche Spedizione --- */
+checkUnreadNotifications = async function() {
+  if (!sb || !currentUser) {
+    notifBadge.classList.remove("visible");
+    return;
+  }
+  const [trRes, shRes] = await Promise.all([
+    sb.from("trade_history").select("id", { count: "exact", head: true }).eq("user_a", currentUser.id).eq("seen_by_owner", false),
+    sb.from("shipments").select("id", { count: "exact", head: true }).eq("user_id", currentUser.id).eq("seen_by_user", false)
+  ]);
+  const total = (trRes.count || 0) + (shRes.count || 0);
+  if (total > 0) {
+    notifBadge.textContent = total > 9 ? "9+" : String(total);
+    notifBadge.classList.add("visible");
+  } else {
+    notifBadge.classList.remove("visible");
+  }
+};
+
+const _origOpenNotifModal = openNotifModal;
+openNotifModal = async function() {
+  await _origOpenNotifModal();
+  if (!sb || !currentUser) return;
+
+  const { data: shRows } = await sb
+    .from("shipments")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .in("status", ["shipped", "delivered"])
+    .order("updated_at", { ascending: false })
+    .limit(10);
+
+  if (shRows && shRows.length > 0) {
+    if (notifList.textContent.includes("Nessuna notifica")) notifList.innerHTML = "";
+    let hasUnreadShip = false;
+    shRows.forEach((s) => {
+      if (!s.seen_by_user) hasUnreadShip = true;
+      const row = document.createElement("div");
+      row.className = "admin-row" + (!s.seen_by_user ? " notif-row-unread" : "");
+      row.innerHTML = `
+        <div class="admin-row-info">
+          <div style="font-size:24px;">📦</div>
+          <div style="font-size:12px;line-height:1.35;">
+            <b>Spedizione ${SHIP_STATUS_LABELS[s.status]}!</b> ${!s.seen_by_user ? '<span style="color:#d91e2a;font-weight:900;">• NUOVO</span>' : ''}<br>
+            ${s.total_items} sorpresine per ${s.city}.${s.tracking_code ? `<br><b>Tracking:</b> ${s.tracking_code}` : ""}
+          </div>
+        </div>
+      `;
+      notifList.prepend(row);
+    });
+
+    if (hasUnreadShip) {
+      await sb.from("shipments").update({ seen_by_user: true }).eq("user_id", currentUser.id).eq("seen_by_user", false);
+      notifBadge.classList.remove("visible");
+    }
+  }
+};
+
 bootApp();
 </script>
 </body>
