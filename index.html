@@ -8,6 +8,9 @@
 <link rel="shortcut icon" href="/public/favicon.png?v=3" />
 <link rel="apple-touch-icon" href="/public/favicon.png?v=3" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root {
     --ink: #1a1a1d;
@@ -46,13 +49,16 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+   font-family: "Fredoka", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     color: var(--ink);
     background-color: #e4eff7;
     background-image: url("public/background.jpg");
     background-position: center center;
     background-size: cover;
     background-repeat: no-repeat;
+  }
+  button, input, select {
+    font-family: inherit;
   }
 
   /* --- Schermata di Caricamento (Solo Progress Bar in Pongo) --- */
@@ -2644,12 +2650,31 @@
     transform: translateY(-50%);
   }
 
-  .trade-card .admin-tabs {
-    background: rgba(255, 255, 255, 0.75);
-    border: 1px solid rgba(110, 150, 185, 0.24);
+.trade-card .admin-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1.5px solid rgba(110, 150, 185, 0.24);
     border-radius: 14px;
     padding: 5px;
-    margin-bottom: 6px;
+    margin: 0 4px 8px;
+  }
+  .trade-card .admin-tab {
+    flex: 1;
+    text-align: center;
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #4b677f;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .trade-card .admin-tab.active {
+    background: #fff;
+    color: #1a3347;
+    box-shadow: 0 3px 10px rgba(45, 75, 105, 0.14);
   }
   .trade-card .admin-body {
     padding: 8px 4px 4px;
@@ -3155,7 +3180,7 @@
   <div class="trade-modal" id="notifModal" role="dialog" aria-modal="true" aria-label="Notifiche">
     <div class="trade-card" style="max-width:480px;">
       <div class="trade-header" style="background:linear-gradient(135deg, #f4a900, #d98200);">
-        <h2>🔔 Notifiche</h2>
+        <h2>Notifiche</h2>
         <button type="button" class="btn-pill" id="closeNotifBtn">✕</button>
       </div>
       <div class="admin-body">
