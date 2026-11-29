@@ -1758,6 +1758,15 @@
   }
   .inv-empty { grid-column: 1 / -1; text-align: center; color: #2b475e; font-size: 13px; font-weight: 700; line-height: 1.5; padding: 48px 16px; }
   .inv-empty-icon { font-size: 42px; margin-bottom: 8px; }
+  .inv-empty-img {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 10px;
+    filter: drop-shadow(0 4px 10px rgba(45, 75, 105, 0.18));
+  }
+
   .inv-login-cta {
     margin-top: 14px;
     border: none;
@@ -3989,10 +3998,16 @@ function updateInventoryUI() {
     return;
   }
 
-  if (inventory.length === 0) {
+if (inventory.length === 0) {
     invGrid.innerHTML = `
       <div class="inv-empty">
-        <div class="inv-empty-icon">🎁</div>
+        <img
+          src="public/inventario-vuoto.png"
+          alt="Inventario vuoto"
+          class="inv-empty-img"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+        />
+        <div class="inv-empty-icon" style="display:none;">🎁</div>
         Nessun gadget ancora.<br>Gira una macchinetta per iniziare!
       </div>
     `;
