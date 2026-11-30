@@ -6488,7 +6488,14 @@ openNotifModal = async function() {
       row.className = "admin-row" + (!s.seen_by_user ? " notif-row-unread" : "");
       row.innerHTML = `
         <div class="admin-row-info">
-          <div style="font-size:24px;">📦</div>
+                    <img
+            class="admin-thumb"
+            src="public/notifica-spedizione.png"
+            alt="Spedizione"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+          />
+          <div style="display:none;font-size:24px;">📦</div>
+
           <div style="font-size:12px;line-height:1.35;">
             <b>Spedizione ${SHIP_STATUS_LABELS[s.status]}!</b> ${!s.seen_by_user ? '<span style="color:#d91e2a;font-weight:900;">• NUOVO</span>' : ''}<br>
             ${s.total_items} sorpresine per ${s.city}.${s.tracking_code ? `<br><b>Tracking:</b> ${s.tracking_code}` : ""}
