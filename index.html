@@ -2781,6 +2781,68 @@
     filter: drop-shadow(0 2px 3px rgba(15, 32, 50, 0.30)) !important;
   }
 
+  /* --- Restyling Pop-up Ospite Centrato --- */
+  .guest-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    background: rgba(18, 32, 48, 0.36);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+  }
+  .guest-backdrop:has(+ .guest-banner.visible) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .guest-banner {
+    top: 50% !important;
+    left: 50%;
+    z-index: 45;
+    width: min(88vw, 390px);
+    transform: translate(-50%, -46%) scale(0.95);
+    gap: 14px;
+  }
+  .guest-banner.visible {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .guest-banner.has-bg-png {
+    padding: 32px 26px 28px;
+  }
+
+  .guest-banner-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+  }
+  .guest-banner-title {
+    font-size: 19px;
+    font-weight: 900;
+    color: #1a3347;
+    line-height: 1.15;
+  }
+  .guest-banner.has-text-img .guest-banner-title {
+    display: none;
+  }
+  .guest-banner-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: #36526a;
+    line-height: 1.4;
+    padding-inline: 4px;
+  }
+
+  .guest-banner-actions {
+    gap: 12px;
+    margin-top: 2px;
+  }
+  .guest-banner-btn-img {
+    height: clamp(46px, 7vh, 58px);
+    max-width: 38vw;
+  }
 
 </style>
 </head>
@@ -2904,29 +2966,34 @@
       </div>
     </div>
   </header>
-
-  <!-- Banner Ospite -->
-  <div class="guest-banner" id="guestBanner" role="region" aria-label="Accesso o esplorazione">
+  
+    <!-- Banner Ospite -->
+  <div class="guest-backdrop"></div>
+  <div class="guest-banner" id="guestBanner" role="dialog" aria-modal="true" aria-label="Benvenuto su Momipon">
     <img class="guest-banner-bg" id="guestBannerBg" alt="" aria-hidden="true" />
     <img
       class="guest-banner-text-img"
       id="guestBannerTextImg"
-      alt="Esegui il login o registrati per girare le macchine e salvare il tuo inventario, oppure esplora le macchine!"
+      alt="Accedi o registrati per girare le macchinette e salvare i premi, oppure esplora la sala!"
     />
-    <div class="guest-banner-text" id="guestBannerText">
-      Esegui il login o registrati per girare le macchine e salvare il tuo inventario, oppure esplora le macchine!
+    <div class="guest-banner-copy">
+      <div class="guest-banner-title">Benvenuto su Momipon!</div>
+      <div class="guest-banner-text" id="guestBannerText">
+        Accedi o registrati per girare le macchinette e salvare la tua collezione, oppure esplora la sala!
+      </div>
     </div>
     <div class="guest-banner-actions">
       <button type="button" class="guest-banner-login" id="bannerLoginBtn">
-        <img class="guest-banner-btn-img" id="bannerLoginImg" alt="Accedi / Registrati" />
-        <span class="guest-banner-btn-text">Accedi / Registrati</span>
+        <img class="guest-banner-btn-img" id="bannerLoginImg" alt="Accedi" />
+        <span class="guest-banner-btn-text">Accedi</span>
       </button>
       <button type="button" class="guest-banner-explore" id="bannerExploreBtn">
-        <img class="guest-banner-btn-img" id="bannerExploreImg" alt="Esplora le macchine" />
-        <span class="guest-banner-btn-text">Esplora le macchine</span>
+        <img class="guest-banner-btn-img" id="bannerExploreImg" alt="Esplora" />
+        <span class="guest-banner-btn-text">Esplora</span>
       </button>
     </div>
   </div>
+
 
   <button class="nav-arrow prev" id="prevBtn" aria-label="Macchina precedente">
     <img src="public/muovisx.png" alt="Precedente" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" />
