@@ -2717,6 +2717,59 @@
   #tradeModal .trade-card {
     background-image: url("public/scambi-bg.png");
   }
+
+  /* --- Colonne laterali bilanciate con sfondo PNG --- */
+  .side-dock-left {
+    position: fixed;
+    top: clamp(92px, 14vh, 148px);
+    left: 12px;
+    z-index: 40;
+    pointer-events: auto;
+  }
+
+  .side-dock-pill {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 7px;
+  }
+
+  .side-dock-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    z-index: -1;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 14px rgba(32, 58, 86, 0.22));
+  }
+
+  .side-dock-pill.no-side-bg {
+    background: rgba(255, 255, 255, 0.52);
+    backdrop-filter: blur(6px);
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    border-radius: 999px;
+    box-shadow: 0 8px 18px rgba(32, 58, 86, 0.16);
+  }
+  .side-dock-pill.no-side-bg .side-dock-bg {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .side-dock-left {
+      top: 78px;
+      left: 6px;
+    }
+    .side-dock-pill {
+      gap: 6px;
+      padding: 8px 5px;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -2745,7 +2798,7 @@
     </div>
   </div>
 
-  <header class="topbar">
+    <header class="topbar">
     <div class="brand-logo-wrap">
       <img
         id="brandLogo"
@@ -2755,6 +2808,33 @@
         onerror="if(!this.dataset.triedJpg){this.dataset.triedJpg='1';this.src='public/logo.jpg';}else{this.style.display='none';}"
       />
     </div>
+
+    <!-- Colonna Sinistra: Audio + Guida -->
+    <div class="side-dock-left">
+      <div class="side-dock-pill">
+        <img
+          src="public/side-bar-bg.png"
+          alt=""
+          class="side-dock-bg"
+          aria-hidden="true"
+          onerror="this.parentElement.classList.add('no-side-bg');"
+        />
+        <button class="mute-icon-btn" id="muteBtn" title="Audio">
+          <img
+            src="public/mute.png"
+            alt="Audio"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"
+          />
+          <span style="display:none;font-size:24px;">🔊</span>
+        </button>
+        <button class="help-icon-btn" id="helpBtn" title="Come funziona">
+          <img id="helpBtnImg" alt="Guida" />
+          <span>?</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Colonna Destra: Inventario/Profilo + Notifiche/Random/Admin -->
     <div class="top-actions">
       <div class="top-row">
         <button class="inv-icon-btn" id="invBtn" title="Apri Inventario" style="display:none;">
@@ -2775,44 +2855,41 @@
           </span>
         </button>
       </div>
-      <button class="notif-icon-btn" id="notifBtn" title="Notifiche">
-        <img
-          src="public/notifiche.png"
-          alt="Notifiche"
-          onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"
-        />
-        <span style="display:none;">🔔</span>
-        <span class="notif-badge" id="notifBadge">0</span>
-      </button>
-      <button class="mute-icon-btn" id="muteBtn" title="Audio">
-        <img
-          src="public/mute.png"
-          alt="Audio"
-          onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"
-        />
-        <span style="display:none;font-size:24px;">🔊</span>
-      </button>
-      <button class="random-icon-btn" id="randomBtn" title="Macchinetta casuale">
-        <img
-          src="public/random.png"
-          alt="Random"
-          onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"
-        />
-        <span style="display:none;font-size:26px;">🎲</span>
-      </button>
-<button class="help-icon-btn" id="helpBtn" title="Come funziona">
-        <img id="helpBtnImg" alt="Guida" />
-        <span>?</span>
-      </button>
 
-<button class="admin-icon-btn" id="adminBtn" title="Pannello Admin">
+      <div class="side-dock-pill">
         <img
-          src="public/admin.png"
-          alt="Admin"
-          onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"
+          src="public/side-bar-bg.png"
+          alt=""
+          class="side-dock-bg"
+          aria-hidden="true"
+          onerror="this.parentElement.classList.add('no-side-bg');"
         />
-        <span style="display:none;">⚙️</span>
-      </button>
+        <button class="notif-icon-btn" id="notifBtn" title="Notifiche">
+          <img
+            src="public/notifiche.png"
+            alt="Notifiche"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"
+          />
+          <span style="display:none;">🔔</span>
+          <span class="notif-badge" id="notifBadge">0</span>
+        </button>
+        <button class="random-icon-btn" id="randomBtn" title="Macchinetta casuale">
+          <img
+            src="public/random.png"
+            alt="Random"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"
+          />
+          <span style="display:none;font-size:26px;">🎲</span>
+        </button>
+        <button class="admin-icon-btn" id="adminBtn" title="Pannello Admin">
+          <img
+            src="public/admin.png"
+            alt="Admin"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"
+          />
+          <span style="display:none;">⚙️</span>
+        </button>
+      </div>
     </div>
   </header>
 
