@@ -2770,6 +2770,17 @@
     }
   }
 
+
+    /* --- Ombra morbida uniforme su tutti i PNG dei bottoni --- */
+  button img {
+    filter: drop-shadow(0 4px 6px rgba(20, 38, 56, 0.30));
+    transition: filter 0.14s ease;
+  }
+
+  button:active img {
+    filter: drop-shadow(0 2px 3px rgba(20, 38, 56, 0.24));
+  }
+
 </style>
 </head>
 <body>
