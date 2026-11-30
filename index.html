@@ -706,40 +706,28 @@
 
   .coin-hotspot {
     position: absolute;
-    top: 56.0%; left: 10.0%; width: 20.0%; height: 18.5%;
+    top: 56.3%; left: 9.8%; width: 20.4%; height: 18.2%;
     z-index: 6;
     border-radius: 8px;
     transition: box-shadow 0.2s ease, background 0.2s ease;
   }
-  .coin-hotspot.highlight {
-    box-shadow: 0 0 0 2px rgba(255, 210, 60, 0.95), 0 0 20px rgba(255, 200, 40, 0.75);
-    background: rgba(255, 215, 70, 0.22);
-  }
 
   .eject-hotspot {
     position: absolute;
-    top: 55.8%;
-    left: 65.2%;
-    width: 15.2%;
-    height: 8.6%;
+    top: 56.6%;
+    left: 67.5%;
+    width: 13.0%;
+    height: 7.35%;
     z-index: 7;
     border-radius: 50%;
     pointer-events: none;
     cursor: default;
     transition: box-shadow 0.2s ease, background 0.2s ease, transform 0.12s ease;
   }
-  .eject-hotspot.ready {
-    pointer-events: auto;
-    cursor: pointer;
-    box-shadow: 0 0 0 2px rgba(255, 230, 120, 0.92), 0 0 14px rgba(255, 200, 40, 0.65);
-    background: rgba(255, 225, 110, 0.16);
-  }
-  .eject-hotspot.ready:hover { background: rgba(255, 225, 110, 0.3); }
-  .eject-hotspot.ready:active { transform: scale(0.9); }
 
   .knob-hotspot {
     position: absolute;
-    top: 64.3%; left: 38.2%; width: 20.8%; height: 11.75%;
+    top: 64.7%; left: 38.0%; width: 21.6%; height: 12.2%;
     z-index: 6;
     border-radius: 50%;
     overflow: hidden;
@@ -748,16 +736,15 @@
     transform-origin: center center;
     will-change: transform;
   }
-  .knob-hotspot:active { cursor: grabbing; }
-  .knob-hotspot.ready { box-shadow: 0 0 0 3px rgba(255, 230, 120, 0.95), 0 0 20px rgba(201, 32, 42, 0.6); }
 
   .knob-photo-crop {
     position: absolute;
-    width: 480.77%; height: 851.06%; left: -183.65%; top: -547.23%;
+    width: 462.96%; height: 819.67%; left: -175.93%; top: -530.33%;
     object-fit: fill;
     pointer-events: none;
     display: none;
   }
+
   .machine-stage.has-photo .knob-photo-crop { display: block; }
 
   .knob-fallback {
