@@ -6493,6 +6493,33 @@ openNotifModal = async function() {
   }
 };
 notifBtn.onclick = openNotifModal;
+
+/* --- Sposta Random a sinistra da ospite per evitare la pillola schiacciata --- */
+const leftSidePill = document.querySelector(".side-dock-left .side-dock-pill");
+const rightSidePill = document.querySelector(".top-actions .side-dock-pill");
+
+function syncSideDocksLayout() {
+  if (!leftSidePill || !rightSidePill || !randomBtn) return;
+  if (currentUser) {
+    rightSidePill.style.display = "flex";
+    if (randomBtn.parentElement !== rightSidePill) {
+      rightSidePill.insertBefore(randomBtn, adminBtn);
+    }
+  } else {
+    if (randomBtn.parentElement !== leftSidePill) {
+      leftSidePill.appendChild(randomBtn);
+    }
+    rightSidePill.style.display = "none";
+  }
+}
+
+const _origUpdateAuthUI_Docks = updateAuthUI;
+updateAuthUI = function() {
+  _origUpdateAuthUI_Docks();
+  syncSideDocksLayout();
+};
+syncSideDocksLayout();
+   
 bootApp();
 </script>
 </body>
