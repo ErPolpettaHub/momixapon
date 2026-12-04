@@ -330,27 +330,29 @@ async function loadAdminMachines() {
 
   rows.forEach((m) => {
     const row = document.createElement("div");
-    row.className = "admin-row";
+    row.className = "admin-row" + (m.is_active ? "" : " is-archived");
     row.innerHTML = `
       <div class="admin-row-info">
         <img class="admin-thumb" src="${m.poster_photo_url}" alt="" />
         <div>
           <div style="font-size:14px;font-weight:800;">${m.title} (${m.slug})</div>
-          <div style="font-size:12px;color:#4b677f;">€${m.price} · Ordine ${m.sort_order} · ${m.is_active ? "Attiva" : "Nascosta"}</div>
+          <div style="font-size:12px;color:#4b677f;">
+            €${m.price} · Ordine ${m.sort_order} · <b>${m.is_active ? "Attiva" : "Archiviata"}</b>
+          </div>
         </div>
       </div>
       <div class="admin-row-actions">
-        <button type="button" class="admin-btn sec" data-toggle="${m.id}">${m.is_active ? "Nascondi" : "Attiva"}</button>
-        <button type="button" class="admin-btn danger" data-del="${m.id}">Elimina</button>
+        <button type="button" class="admin-btn ${m.is_active ? "danger" : "sec"}" data-toggle="${m.id}">
+          ${m.is_active ? "Archivia" : "Ripristina"}
+        </button>
       </div>
     `;
     row.querySelector("[data-toggle]").onclick = async () => {
-      await sb.from("machines").update({ is_active: !m.is_active }).eq("id", m.id);
-      await loadAdminMachines();
-    };
-    row.querySelector("[data-del]").onclick = async () => {
-      if (!confirm(`Eliminare la macchinetta "${m.title}" e tutte le sue sorpresine?`)) return;
-      await sb.from("machines").delete().eq("id", m.id);
+      const action = m.is_active ? "archiviare" : "ripristinare";
+      if (m.is_active && !confirm(`Archiviare "${m.title}"? Sparirà dalla sala ma gli utenti manterranno tutte le sorpresine e le foto nell'inventario.`)) return;
+      const { error: upErr } = await sb.from("machines").update({ is_active: !m.is_active }).eq("id", m.id);
+      if (upErr) { setMsg("Errore: " + upErr.message, true); return; }
+      setMsg(`Macchinetta "${m.title}" ${m.is_active ? "archiviata" : "ripristinata"}!`);
       await loadAdminMachines();
     };
     adminMachinesList.appendChild(row);
@@ -358,7 +360,7 @@ async function loadAdminMachines() {
 
   const prevVal = admPrizeMachineSelect.value;
   admPrizeMachineSelect.innerHTML = rows
-    .map((m) => `<option value="${m.id}">${m.title} (${m.slug})</option>`)
+    .map((m) => `<option value="${m.id}">${m.title} (${m.slug})${m.is_active ? "" : " [Archiviata]"}</option>`)
     .join("");
   if (prevVal && rows.some((m) => m.id === prevVal)) admPrizeMachineSelect.value = prevVal;
 }
@@ -382,32 +384,39 @@ async function loadAdminPrizes() {
 
   rows.forEach((p) => {
     const row = document.createElement("div");
-    row.className = "admin-row";
+    row.className = "admin-row" + (p.is_active ? "" : " is-archived");
     row.innerHTML = `
       <div class="admin-row-info">
         <img class="admin-thumb" src="${p.photo_url}" alt="" />
         <div>
           <div style="font-size:14px;font-weight:800;">${p.name} (${p.prize_key})</div>
-          <div style="font-size:12px;color:#4b677f;">Stock: <b>${p.stock_qty}</b></div>
+          <div style="font-size:12px;color:#4b677f;">
+            Stock: <b>${p.stock_qty}</b> · <b>${p.is_active ? "Attiva" : "Archiviata"}</b>
+          </div>
         </div>
       </div>
       <div class="admin-row-actions">
         <input type="number" min="0" value="${p.stock_qty}" class="admin-input" style="width:82px;padding:7px 9px;" />
         <button type="button" class="admin-btn sec">Salva stock</button>
-        <button type="button" class="admin-btn danger">Elimina</button>
+        <button type="button" class="admin-btn ${p.is_active ? "danger" : "sec"}">
+          ${p.is_active ? "Archivia" : "Ripristina"}
+        </button>
       </div>
     `;
     const stockInput = row.querySelector("input");
-    const [saveBtn, delBtn] = row.querySelectorAll("button");
+    const [saveBtn, archiveBtn] = row.querySelectorAll("button");
     saveBtn.onclick = async () => {
       const val = Math.max(0, parseInt(stockInput.value, 10) || 0);
       await sb.from("prizes").update({ stock_qty: val }).eq("id", p.id);
       setMsg(`Stock aggiornato per ${p.prize_key}: ${val}`);
       await loadAdminPrizes();
     };
-    delBtn.onclick = async () => {
-      if (!confirm(`Eliminare la sorpresina "${p.name}"?`)) return;
-      await sb.from("prizes").delete().eq("id", p.id);
+    archiveBtn.onclick = async () => {
+      if (p.is_active && !confirm(`Archiviare "${p.name}"? Non uscirà più dalla macchinetta, ma chi l'ha già vinta la manterrà intatta.`)) return;
+      const updates = p.is_active ? { is_active: false, stock_qty: 0 } : { is_active: true };
+      const { error: upErr } = await sb.from("prizes").update(updates).eq("id", p.id);
+      if (upErr) { setMsg("Errore: " + upErr.message, true); return; }
+      setMsg(`Sorpresina "${p.name}" ${p.is_active ? "archiviata" : "ripristinata"}!`);
       await loadAdminPrizes();
     };
     adminPrizesList.appendChild(row);

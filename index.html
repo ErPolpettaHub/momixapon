@@ -5494,7 +5494,7 @@ let ALL_PRIZES_META = {};
 async function loadCatalogFromDB() {
   if (!sb) return false;
   try {
-    const { data: mRows, error: mErr } = await sb
+const { data: mRows, error: mErr } = await sb
       .from("machines")
       .select("*")
       .eq("is_active", true)
@@ -5505,7 +5505,6 @@ async function loadCatalogFromDB() {
     const { data: pRows } = await sb
       .from("prizes")
       .select("*")
-      .eq("is_active", true)
       .order("prize_key", { ascending: true });
 
     ALL_PRIZES_META = {};
@@ -5517,8 +5516,10 @@ async function loadCatalogFromDB() {
         photo: p.photo_url,
         machinePrefix: p.prize_key.split("-")[0]
       };
-      if (!prizesByMachine[p.machine_id]) prizesByMachine[p.machine_id] = [];
-      prizesByMachine[p.machine_id].push(p);
+      if (p.is_active) {
+        if (!prizesByMachine[p.machine_id]) prizesByMachine[p.machine_id] = [];
+        prizesByMachine[p.machine_id].push(p);
+      }
     });
 
     MACHINES = mRows.map((m, idx) => ({
@@ -5769,7 +5770,8 @@ function getPrizeInfoByKey(prizeKey) {
     const found = (m.activePrizes || []).find((p) => p.key === prizeKey);
     if (found) return { ...found, machinePrefix: m.prefix, machineTitle: m.title || m.prefix };
   }
-  return { key: prizeKey, name: prizeKey, photo: `public/${prizeKey}.jpg`, machinePrefix: prizeKey.split("-")[0] };
+  if (ALL_PRIZES_META[prizeKey]) return ALL_PRIZES_META[prizeKey];
+  return { key: prizeKey, name: prizeKey, photo: "", machinePrefix: prizeKey.split("-")[0] };
 }
 
 function showTradeTab(tab) {
