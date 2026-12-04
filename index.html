@@ -5489,6 +5489,8 @@ async function checkAdminStatus() {
   adminBtn.style.display = isAdmin ? "inline-flex" : "none";
 }
 
+let ALL_PRIZES_META = {};
+
 async function loadCatalogFromDB() {
   if (!sb) return false;
   try {
@@ -5506,8 +5508,15 @@ async function loadCatalogFromDB() {
       .eq("is_active", true)
       .order("prize_key", { ascending: true });
 
+    ALL_PRIZES_META = {};
     const prizesByMachine = {};
     (pRows || []).forEach((p) => {
+      ALL_PRIZES_META[p.prize_key] = {
+        key: p.prize_key,
+        name: p.name,
+        photo: p.photo_url,
+        machinePrefix: p.prize_key.split("-")[0]
+      };
       if (!prizesByMachine[p.machine_id]) prizesByMachine[p.machine_id] = [];
       prizesByMachine[p.machine_id].push(p);
     });
